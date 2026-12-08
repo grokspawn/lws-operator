@@ -209,10 +209,22 @@
     ],
     "contributors": [],
     "maintainers": [
-      "aguclu",
-      "fkrepins"
+      "ardaguclu",
+      "atiratree",
+      "benluddy",
+      "bertinatto",
+      "everettraven",
+      "flavianmissi",
+      "gangwgr",
+      "ingvagabund",
+      "kaleemsiddiqu",
+      "p0lyn0mial",
+      "rh-roman",
+      "ricardomaraschini",
+      "tjungblu",
+      "xueqzhan"
     ],
-    "_todo": "admins and codeowners: standard ART lists per chai-bot (2026-12-07). maintainers: candidates from the shared lws-jobset product contacts; confirm LWS ownership."
+    "_todo": "admins and codeowners: standard ART lists per chai-bot (2026-12-07). maintainers: derived from the upstream repositories' OWNERS files (reviewers and approvers, alias-expanded through OWNERS_ALIASES, deduplicated); all six operators resolve to the same control-plane-approvers team of fourteen."
   },
   "group": {
     "name": "lws-jobset-1.1",
