@@ -1,12 +1,14 @@
 {
-  "_comment": "ART-25084 step 2 draft (layered archetype assumed). Keys prefixed with _ are stripped by the validator. Every _todo requires ART-ist confirmation before Phase 1.",
-  "spec_version": "1",
+  "_comment": "ART-25084 step 2 draft, v2 (2026-12-08). Restructured against chai-bot's get_spec_example v2 template (thread message 1796744248). Underscore-prefixed keys are stripped by the validator. Local for review; not pushed. Every _todo requires ART-ist confirmation.",
+  "spec_version": "2",
   "paths": {
     "konflux_release_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/konflux-release-data",
     "ocp_build_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/ocp-build-data",
     "openshift_release": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/release",
-    "art_config": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-config",
-    "art_tools": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-tools"
+    "art_tools": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-tools",
+    "gitlab_art_config": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-config",
+    "ocp_shipment_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/ocp-shipment-data",
+    "aos_cd_jobs": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/aos-cd-jobs"
   },
   "operator": {
     "github_org": "openshift",
@@ -15,12 +17,11 @@
   },
   "ocp": {
     "version": "5.1",
-    "group_branch": "openshift-5.1",
-    "_todo": "Repo Dockerfile.ci already builds against rhel-9-golang-1.26-openshift-5.1 and ocp/5.1:base-rhel9, which supports this target. RHWA onboarding precedent (2026-12, chai-bot thread C0C0MEM4V8E): new layered products use product-versioned ocp-build-data group branches (<product>-<version>, e.g. rhwa-5.1) created by an ART team member; chai-bot cannot create branches. Confirm whether this spec should target a product-versioned group branch instead of openshift-5.x, or whether an existing Brew-era group applies. New prerequisites surfaced by the same thread: registered ProdSec CPE from prodsec/product-definitions, target arches, and ocp-shipment-data ReleasePlan mappings (phase 7)."
+    "_todo": "v2 keeps only version; group_branch moved into the group section."
   },
   "konflux": {
-    "tenant_name": "art-control-plane-tenant",
-    "_todo_tenant": "Assumes one shared multi-product tenant for all six operators (art-oap-tenant precedent). Confirm tenant layout with the ART-ist. Verified 2026-12-07: kflux-ocp-p01 tenants-config lists per-product art-*-tenant namespaces (art-kueue-tenant, art-coo-tenant, art-osus-tenant, art-oap-tenant, and others) and no art-control-plane-tenant, so expect_new_tenant is correct.",
+    "tenant_name": "art-lws-jobset-tenant",
+    "_todo_tenant": "Per-product tenant per the recorded intent (JobSet and LWS share art-lws-jobset-tenant); no such tenants exist on kflux-ocp-p01 yet. ART-ist sign-off pending; the SHIPSTRAT-1 hold stands.",
     "cluster_short": "kflux-ocp-p01",
     "cluster_config_fqdn": "kflux-ocp-p01.7ayg.p1",
     "application_name": "leader-worker-set",
@@ -35,20 +36,112 @@
     "_todo_operand": "The operand is built from openshift/kubernetes-sigs-lws tracked via operand-git-ref (currently main); confirm whether the operand ships as a separate ART image (separate component entry) or only inside the operator bundle."
   },
   "release_metadata": {
-    "rpa_name_stage": "leader-worker-set-advisory-stage-1-1",
-    "rpa_name_prod": "leader-worker-set-advisory-prod-1-1",
     "product_name": "LeaderWorkerSet Operator",
     "product_version": "1.1",
     "product_id": 1,
     "business_unit": "hybrid-platforms",
-    "policy": "registry-art-control-plane-prod",
-    "rpa_style": "advisory",
-    "allowed_policies": "^((registry-art-control-plane-(stage|prod))|(registry-ocp-art-base-prod)|(fbc-art-control-plane-(stage|prod)))$",
+    "team_workspace": "art-lws-jobset-tenant",
+    "constraint_name": "art-lws-jobset",
     "allowed_registries": "registry\\.(stage\\.)?redhat\\.io/leader-worker-set/",
     "product_version_pattern": "1\\.[0-9]+",
-    "allowed_pipelines": "pipelines/managed/(rh-advisories/rh-advisories.yaml|rh-push-to-registry-redhat-io/rh-push-to-registry-redhat-io.yaml|fbc-release/fbc-release.yaml)",
-    "allowed_service_accounts": "(release-registry-((staging)|(prod))|release-index-image-((staging)|(prod)))",
-    "_todo": "product_id 1 is a placeholder; replace with the Pyxis product ID. CPE label in the repo Dockerfile is cpe:/a:redhat:leader_worker_set:1.1::el9; verify product_name against Pyxis. The upstream README maps operator 1.2.0 (lws 1.0.0) to OCP 5.1, so 1.1 is the current shipped line."
+    "release_paths": [
+      {
+        "rpa_name": "leader-worker-set-advisory-stage-1-1",
+        "rpa_style": "advisory",
+        "environment": "stage",
+        "application_name": "leader-worker-set-1-1",
+        "policy": "registry-art-lws-jobset-stage",
+        "release_plan_name": "leader-worker-set-stage-1-1",
+        "components": [
+          {
+            "name": "lws-rhel9-operator",
+            "registry_url_stage": "registry.stage.redhat.io/leader-worker-set/lws-rhel9-operator",
+            "registry_url_prod": "registry.redhat.io/leader-worker-set/lws-rhel9-operator"
+          }
+        ],
+        "pipeline_revision": "production",
+        "pipeline_timeout": "4h0m0s",
+        "block_releases": false,
+        "rhel_target": "el9",
+        "cpe_name": "leader_worker_set",
+        "stream_name": "leader-worker-set"
+      },
+      {
+        "rpa_name": "leader-worker-set-advisory-prod-1-1",
+        "rpa_style": "advisory",
+        "environment": "prod",
+        "application_name": "leader-worker-set-1-1",
+        "policy": "registry-art-lws-jobset-prod",
+        "release_plan_name": "leader-worker-set-prod-1-1",
+        "components": [
+          {
+            "name": "lws-rhel9-operator",
+            "registry_url_stage": "registry.stage.redhat.io/leader-worker-set/lws-rhel9-operator",
+            "registry_url_prod": "registry.redhat.io/leader-worker-set/lws-rhel9-operator"
+          }
+        ],
+        "pipeline_revision": "production",
+        "pipeline_timeout": "4h0m0s",
+        "block_releases": false,
+        "rhel_target": "el9",
+        "cpe_name": "leader_worker_set",
+        "stream_name": "leader-worker-set"
+      },
+      {
+        "rpa_name": "leader-worker-set-fbc-stage-1-1",
+        "rpa_style": "fbc",
+        "environment": "stage",
+        "application_name": "fbc-leader-worker-set-1-1",
+        "policy": "fbc-art-lws-jobset-stage",
+        "release_plan_name": "leader-worker-set-stage-fbc-1-1",
+        "allowed_packages": [
+          "leader-worker-set"
+        ],
+        "fbc_timeout_seconds": 3600,
+        "pipeline_revision": "production",
+        "pipeline_timeout": "4h0m0s",
+        "block_releases": false,
+        "rhel_target": "el9",
+        "cpe_name": "leader_worker_set",
+        "stream_name": "leader-worker-set"
+      },
+      {
+        "rpa_name": "leader-worker-set-fbc-prod-1-1",
+        "rpa_style": "fbc",
+        "environment": "prod",
+        "application_name": "fbc-leader-worker-set-1-1",
+        "policy": "fbc-art-lws-jobset-prod",
+        "release_plan_name": "leader-worker-set-prod-fbc-1-1",
+        "allowed_packages": [
+          "leader-worker-set"
+        ],
+        "fbc_timeout_seconds": 3600,
+        "pipeline_revision": "production",
+        "pipeline_timeout": "4h0m0s",
+        "block_releases": false,
+        "rhel_target": "el9",
+        "cpe_name": "leader_worker_set",
+        "stream_name": "leader-worker-set"
+      },
+      {
+        "rpa_name": "leader-worker-set-base-images-silent-prod-rhel9",
+        "rpa_style": "push_to_registry",
+        "environment": "prod",
+        "application_name": "leader-worker-set-1-1",
+        "policy": "registry-ocp-art-base-prod",
+        "release_plan_name": "leader-worker-set-base-images-silent-prod-rhel9",
+        "component_tags": [
+          "latest"
+        ],
+        "pipeline_revision": "production",
+        "pipeline_timeout": "4h0m0s",
+        "block_releases": false,
+        "rhel_target": "el9",
+        "cpe_name": "leader_worker_set",
+        "stream_name": "leader-worker-set"
+      }
+    ],
+    "_todo": "v2 shape per the bot's template. product_id is a placeholder (real Pyxis ID owed). Provisional values needing the template's clean .json or ART confirmation: cpe_name, stream_name, fbc_timeout_seconds (field name reconstructed from mangled Slack output), component_tags, the allowed_registries art-images-base alternation the template showed, and the FBC application_name (fbc-<product>-<version> per ART convention)."
   },
   "image": {
     "name": "leader-worker-set/lws-rhel9-operator",
@@ -79,20 +172,69 @@
     "_todo": "Verified 2026-12-07: no LWS delivery repositories exist in pyxis-repo-configs; the leader-worker-set/lws-rhel9-operator name comes from the repo Dockerfile LABEL and the lws-jobset Pyxis product (currently job-set-only) is the likely home for new LWS repos. Owners TBD: the job-set Pyxis contacts (aguclu, fkrepins) may not own LWS; confirm. Distgit and bundle names pattern-derived. Dockerfile.art is created in step 4."
   },
   "product": {
-    "art_tools_product_key": "ocp",
-    "known_in_art_tools": true,
-    "_todo": "Verified 2026-12-07: art-tools/artcommon/artcommonlib/constants.py (160 lines) has no PRODUCT_NAMESPACE_MAP or PRODUCT_KUBECONFIG_MAP, only KONFLUX_DEFAULT_NAMESPACE = ocp-art-tenant. Ask ART where product keys are verified in current art-tools before relying on this flag."
+    "art_tools_product_key": "lws-jobset",
+    "known_in_art_tools": false,
+    "_todo": "Flipped to false per chai-bot: none of the six have PRODUCT_CATALOG entries (artcommon/artcommonlib/product_catalog.py); new entries trigger Phase 2.5."
   },
   "tenant_bootstrap": {
     "quota_size": "2.medium",
     "cost_center": "667",
     "admins": [
-      "jkeister"
+      "adobes",
+      "asdas",
+      "dpaolel",
+      "fbladilo",
+      "fgallott",
+      "jdelft",
+      "jupierce",
+      "lgarciaa",
+      "pruan",
+      "rjohnson",
+      "sanekar",
+      "sidsharm"
     ],
     "codeowners": [
-      "jkeister"
+      "adobes",
+      "asdas",
+      "dpaolel",
+      "fbladilo",
+      "fgallott",
+      "jdelft",
+      "jupierce",
+      "lgarciaa",
+      "pruan",
+      "rjohnson",
+      "sanekar",
+      "sidsharm"
     ],
     "contributors": [],
-    "maintainers": []
+    "maintainers": [
+      "aguclu",
+      "fkrepins"
+    ],
+    "_todo": "admins and codeowners: standard ART lists per chai-bot (2026-12-07). maintainers: candidates from the shared lws-jobset product contacts; confirm LWS ownership."
+  },
+  "group": {
+    "name": "lws-jobset-1.1",
+    "version": "auto",
+    "product_key": "lws-jobset",
+    "product_version": "1.1",
+    "csv_namespace": "leader-worker-set",
+    "product": "leader-worker-set",
+    "ocp_target_versions": [
+      "5.1"
+    ],
+    "arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "branch_exists": false,
+    "reference_branch": "coo-1.5",
+    "_todo": "Group name follows product_key-version; reference_branch is the bot-recommended modest single-operator layered branch. Arches provisional (x86_64 and aarch64, RHWA precedent); confirm. If JobSet and LWS share the lws-jobset product and tenant, ART may consolidate to a single group branch."
+  },
+  "pipeline_wiring": {
+    "namespace_for_constants": "art-lws-jobset-tenant",
+    "jenkins_kubeconfig_env_suffix": "LWS_JOBSET",
+    "_todo": "Required in v2 when known_in_art_tools is false; suffix follows the <PRODUCT>_KONFLUX_SA_KUBECONFIG pattern; confirm the exact value with ART."
   }
 }
