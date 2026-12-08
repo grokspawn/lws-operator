@@ -1,5 +1,5 @@
 {
-  "_comment": "ART-25084 step 2 draft, v2 (2026-12-08). Reconciled against the clean v2 example (onboarding-spec.v2.example.json from chai-bot). Underscore-prefixed keys are stripped by the validator. paths are placeholders by design: they are set by the executing environment, not recorded in this spec. Local for review; not pushed.",
+  "_comment": "ART-25084 step 2 draft, v2 (2026-12-08). Reconciled against the clean v2 example (onboarding-spec.v2.example.json from chai-bot). Annotations use _comment keys only, the form the v2 example evidences. paths are placeholders by design: they are set by the executing environment, not recorded in this spec. Local for review; not pushed.",
   "spec_version": "2",
   "paths": {
     "aos_cd_jobs": "/absolute/path/to/aos-cd-jobs",
@@ -9,7 +9,7 @@
     "ocp_build_data": "/absolute/path/to/ocp-build-data",
     "ocp_shipment_data": "/absolute/path/to/ocp-shipment-data",
     "openshift_release": "/absolute/path/to/release",
-    "_todo": "Placeholders by design. Checkout locations belong to the executing environment (chai-bot or the ART-ist machine), not to this spec; set them at run time. The clones used for drafting live in the art-25084-onboarding-specs working directory."
+    "_comment": "Placeholders by design. Checkout locations belong to the executing environment (chai-bot or the ART-ist machine), not to this spec; set them at run time. The clones used for drafting live in the art-25084-onboarding-specs working directory."
   },
   "operator": {
     "github_org": "openshift",
@@ -18,11 +18,10 @@
   },
   "ocp": {
     "version": "5.1",
-    "_todo": "v2 keeps only version; group_branch moved into the group section."
+    "_comment": "v2 keeps only version; group_branch moved into the group section."
   },
   "konflux": {
     "tenant_name": "art-lws-jobset-tenant",
-    "_todo_tenant": "Per-product tenant per the recorded intent (JobSet and LWS share art-lws-jobset-tenant); no such tenants exist on kflux-ocp-p01 yet. ART-ist sign-off pending; the SHIPSTRAT-1 hold stands.",
     "cluster_short": "kflux-ocp-p01",
     "cluster_config_fqdn": "kflux-ocp-p01.7ayg.p1",
     "application_name": "leader-worker-set-5-1",
@@ -34,8 +33,7 @@
         "registry_url_prod": "registry.redhat.io/leader-worker-set/lws-rhel9-operator"
       }
     ],
-    "_todo_operand": "The operand is built from openshift/kubernetes-sigs-lws tracked via operand-git-ref (currently main); confirm whether the operand ships as a separate ART image (separate component entry) or only inside the operator bundle.",
-    "_todo_app": "Application name follows the example's <app>-<ocp-version> pattern; confirm against ART convention."
+    "_comment": "Per-product tenant per the recorded intent (JobSet and LWS share art-lws-jobset-tenant); no such tenants exist on kflux-ocp-p01 yet. ART-ist sign-off pending; the SHIPSTRAT-1 hold stands. The operand is built from openshift/kubernetes-sigs-lws tracked via operand-git-ref (currently main); confirm whether the operand ships as a separate ART image (separate component entry) or only inside the operator bundle. Application name follows the example's <app>-<ocp-version> pattern; confirm against ART convention."
   },
   "release_metadata": {
     "product_name": "LeaderWorkerSet Operator",
@@ -141,7 +139,7 @@
         "rhel_target": "el9"
       }
     ],
-    "_todo": "v2 shape per the clean example. Still owed: product_id (Pyxis), and cpe_name plus stream_name for the operators without repo CPE labels (cli-manager, RODOO, KDO, OSSO); jobset and lws values come from their Dockerfile CPE labels."
+    "_comment": "v2 shape per the clean example. Still owed: product_id (Pyxis), and cpe_name plus stream_name for the operators without repo CPE labels (cli-manager, RODOO, KDO, OSSO); jobset and lws values come from their Dockerfile CPE labels."
   },
   "image": {
     "name": "leader-worker-set/lws-rhel9-operator",
@@ -169,12 +167,12 @@
     "is_olm_operator": true,
     "bundle_dir": "stable/",
     "manifests_dir": "manifests/",
-    "_todo": "Verified 2026-12-07: no LWS delivery repositories exist in pyxis-repo-configs; the leader-worker-set/lws-rhel9-operator name comes from the repo Dockerfile LABEL and the lws-jobset Pyxis product (currently job-set-only) is the likely home for new LWS repos. Owners TBD: the job-set Pyxis contacts (aguclu, fkrepins) may not own LWS; confirm. Distgit and bundle names pattern-derived. Dockerfile.art is created in step 4."
+    "_comment": "Verified 2026-12-07: no LWS delivery repositories exist in pyxis-repo-configs; the leader-worker-set/lws-rhel9-operator name comes from the repo Dockerfile LABEL and the lws-jobset Pyxis product (currently job-set-only) is the likely home for new LWS repos. Owners TBD: the job-set Pyxis contacts (aguclu, fkrepins) may not own LWS; confirm. Distgit and bundle names pattern-derived. Dockerfile.art is created in step 4."
   },
   "product": {
     "art_tools_product_key": "lwsjobset",
     "known_in_art_tools": false,
-    "_todo": "known_in_art_tools false per chai-bot: no PRODUCT_CATALOG entries exist (artcommon/artcommonlib/product_catalog.py); new entries trigger Phase 2.5. The key follows the example's hyphen-stripped form; ART assigns the real key."
+    "_comment": "known_in_art_tools false per chai-bot: no PRODUCT_CATALOG entries exist (artcommon/artcommonlib/product_catalog.py); new entries trigger Phase 2.5. The key follows the example's hyphen-stripped form; ART assigns the real key."
   },
   "tenant_bootstrap": {
     "quota_size": "2.medium",
@@ -224,7 +222,7 @@
       "tjungblu",
       "xueqzhan"
     ],
-    "_todo": "admins and codeowners: standard ART lists per chai-bot (2026-12-07). maintainers: derived from the upstream repositories' OWNERS files (reviewers and approvers, alias-expanded through OWNERS_ALIASES, deduplicated); all six operators resolve to the same control-plane-approvers team of fourteen."
+    "_comment": "admins and codeowners: standard ART lists per chai-bot (2026-12-07). maintainers: derived from the upstream repositories' OWNERS files (reviewers and approvers, alias-expanded through OWNERS_ALIASES, deduplicated); all six operators resolve to the same control-plane-approvers team of fourteen."
   },
   "group": {
     "name": "lws-jobset-1.1",
@@ -242,11 +240,11 @@
     ],
     "branch_exists": false,
     "reference_branch": "coo-1.5",
-    "_todo": "Group name follows product_key-version; reference_branch is the bot-recommended modest single-operator layered branch. Arches provisional (x86_64 and aarch64, RHWA precedent); confirm. If JobSet and LWS share the lws-jobset product and tenant, ART may consolidate to a single group branch."
+    "_comment": "Group name follows product_key-version; reference_branch is the bot-recommended modest single-operator layered branch. Arches provisional (x86_64 and aarch64, RHWA precedent); confirm. If JobSet and LWS share the lws-jobset product and tenant, ART may consolidate to a single group branch."
   },
   "pipeline_wiring": {
     "namespace_for_constants": "art-lws-jobset-tenant",
     "jenkins_kubeconfig_env_suffix": "LWSJOBSET",
-    "_todo": "Required when known_in_art_tools is false; suffix follows the <PRODUCT>_KONFLUX_SA_KUBECONFIG pattern from the example; confirm with ART."
+    "_comment": "Required when known_in_art_tools is false; suffix follows the <PRODUCT>_KONFLUX_SA_KUBECONFIG pattern from the example; confirm with ART."
   }
 }
